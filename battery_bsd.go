@@ -5,7 +5,7 @@ package dryvers
 
 import "syscall"
 
-func (b *battery) PluggedIn() (bool, error) {
+func (b *Battery) PluggedIn() (bool, error) {
 	val, err := syscall.Sysctl("hw.acpi.acline")
 	if err != nil {
 		return true, err
@@ -16,7 +16,7 @@ func (b *battery) PluggedIn() (bool, error) {
 
 // Get returns the current battery level (between 0 and 1) or
 // an error if there was a problem.
-func (b *battery) Get() (float64, error) {
+func (b *Battery) Get() (float64, error) {
 	val, err := syscall.Sysctl("hw.acpi.battery.life")
 	if err != nil {
 		return 0, err
