@@ -1,5 +1,5 @@
-//go:build openbsd || freebsd || netbsd
-// +build openbsd freebsd netbsd
+//go:build freebsd || netbsd
+// +build freebsd netbsd
 
 package dryvers
 
