@@ -1,8 +1,13 @@
 package dryvers
 
-import "os"
+import (
+	"os"
+	"strings"
+)
 
-type Battery struct{}
+type Battery struct{
+	path string
+}
 
 // IsLow returns true if the battery is low (less than 10%) or
 // an error if there was a problem.
@@ -15,15 +20,23 @@ func (b *Battery) IsLow() (bool, error) {
 	return v < 0.1, nil
 }
 
-func pickChargeOrEnergy() (string, string) {
-	_, err := os.Stat("/sys/class/power_supply/BAT0/charge_now")
+func (b *Battery) pickChargeOrEnergy() (string, string) {
+	_, err := os.Stat(b.path + "charge_now")
 	if err != nil {
-		return "/sys/class/power_supply/BAT0/energy_now", "/sys/class/power_supply/BAT0/energy_full"
+		return "energy_now", "energy_full"
 	}
-	return "/sys/class/power_supply/BAT0/charge_now", "/sys/class/power_supply/BAT0/charge_full"
+	return "charge_now", "charge_full"
 }
 
 // NewBattery creates a new instance of the batter driver.
 func NewBattery() *Battery {
-	return &Battery{}
+	batPath := "/sys/class/power_supply/BAT0/"
+	if _, err := os.Stat(batPath); err != nil {
+		batPath = strings.ReplaceAll(batPath, "BAT0", "BAT1")
+		if _, err := os.Stat(batPath); err != nil {
+			batPath = ""
+		}
+	}
+
+	return &Battery{path: batPath}
 }
