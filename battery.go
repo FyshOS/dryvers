@@ -5,7 +5,7 @@ import (
 	"strings"
 )
 
-type Battery struct{
+type Battery struct {
 	path string
 }
 
